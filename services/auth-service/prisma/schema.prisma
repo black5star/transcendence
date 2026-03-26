@@ -1,0 +1,25 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:../data/auth.db" 
+}
+
+model UserAuth {
+  id  String @id @default(uuid())
+  email String @unique
+  username String @unique
+  passwordHash String
+  role String
+  userId Int @unique
+  isTFAEnabled Boolean @default(false)
+  TFASecret String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@map("users_auth")
+}

@@ -1,0 +1,56 @@
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:../data/game.db.sqlite"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Player {
+  id            Int      @id @default(autoincrement())
+  username      String   @unique
+  total_wins    Int      @default(0) 
+  total_games   Int      @default(0) 
+  
+  matchesAsPlr1 Match[]  @relation("player1")
+  matchesAsPlr2 Match[]  @relation("player2")
+}
+
+model Match {
+  id          Int       @id @default(autoincrement())
+  room_id     String
+  username1   String?
+  username2   String?
+  score_plr1  Int?
+  score_plr2  Int?
+  winnerName  String?
+  playedAt    DateTime  @default(now())
+
+  player1     Player?   @relation("player1", fields: [username1], references: [username])
+  player2     Player?   @relation("player2", fields: [username2], references: [username])
+
+  tournamentId Int?
+  tournament   Tournament? @relation(fields: [tournamentId], references: [id])
+}
+
+model Participant {
+  id          Int      @id @default(autoincrement())
+  username    String   
+  nick_name   String
+
+  tournamentId Int
+  tournament   Tournament @relation(fields: [tournamentId], references: [id])
+}
+
+model Tournament {
+  id          Int      @id @default(autoincrement())
+  tour_id     String   @unique
+  tour_name   String
+  participant Participant[] 
+  tour_state  String   @default("Pending")// "Pending", "In-progress", "Finished"
+  startedAt   DateTime @default(now())
+  
+  matches     Match[]
+}

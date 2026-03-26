@@ -1,0 +1,37 @@
+
+generator client {
+  provider = "prisma-client-js"
+  previewFeatures = ["driverAdapters"]
+}
+
+datasource db {
+  provider = "sqlite"
+  url      =  "file:../data/chat.db.sqlite" 
+}
+
+model Message {
+  id          Int       @id @default(autoincrement())
+
+  sender_id   Int
+  receiver_id Int
+
+  content     String
+
+  delivered   Boolean   @default(false) 
+  read        Boolean   @default(false)
+
+  created_at      DateTime  @default(now())
+}
+
+model Notification {
+  id        Int         @id @default(autoincrement())
+
+  userId    Int
+
+  type      String
+
+  content   String
+
+  read      Boolean     @default(false)
+  createdAt DateTime    @default(now())
+}
